@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Library Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:#0d0d14;color:#e8e4dc;min-height:100vh;overflow-x:hidden}
+.bg-pattern{position:fixed;inset:0;background:radial-gradient(ellipse 80% 60% at 50% -10%,#1a1035 0%,transparent 70%),radial-gradient(ellipse 40% 40% at 80% 80%,#0d1f2d 0%,transparent 60%);pointer-events:none;z-index:0}
+.container{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:2rem 1.5rem}
+header{text-align:center;margin-bottom:3rem;animation:fadeDown .7s ease}
+.logo{display:inline-flex;align-items:center;gap:.6rem;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:99px;padding:.35rem 1rem .35rem .5rem;margin-bottom:1.5rem}
+.logo-icon{width:28px;height:28px;background:linear-gradient(135deg,#c9a84c,#f0d080);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px}
+.logo-text{font-size:13px;color:rgba(255,255,255,.5);letter-spacing:.08em;text-transform:uppercase}
+h1{font-family:'Playfair Display',serif;font-size:clamp(2rem,5vw,3.4rem);font-weight:900;line-height:1.1;letter-spacing:-.02em;background:linear-gradient(135deg,#f0d080 0%,#c9a84c 40%,#f5e8b0 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:.6rem}
+.subtitle{color:rgba(255,255,255,.35);font-size:.95rem;font-weight:300;letter-spacing:.04em}
+.stats-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:2.5rem;animation:fadeUp .7s .1s both}
+.stat{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:1rem 1.25rem;text-align:center}
+.stat-num{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700;color:#f0d080}
+.stat-label{font-size:.72rem;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.1em;margin-top:.2rem}
+.nav{display:flex;gap:.5rem;margin-bottom:2rem;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:.4rem;animation:fadeUp .7s .15s both}
+.nav-btn{flex:1;padding:.55rem;border:none;background:transparent;color:rgba(255,255,255,.4);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:500;cursor:pointer;transition:all .22s;letter-spacing:.02em}
+.nav-btn.active{background:linear-gradient(135deg,#c9a84c,#f0d080);color:#1a1008;font-weight:500}
+.nav-btn:hover:not(.active){background:rgba(255,255,255,.06);color:rgba(255,255,255,.75)}
+.panel{display:none;animation:fadeUp .4s ease}
+.panel.active{display:block}
+.books-grid{display:grid;gap:.75rem}
+.book-card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:1.1rem 1.25rem;display:flex;align-items:center;gap:1rem;transition:all .22s;cursor:default}
+.book-card:hover{background:rgba(255,255,255,.06);border-color:rgba(201,168,76,.25);transform:translateX(4px)}
+.book-spine{width:36px;height:52px;border-radius:4px 6px 6px 4px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;position:relative;overflow:hidden}
+.book-spine::before{content:'';position:absolute;left:0;top:0;width:4px;height:100%;background:rgba(0,0,0,.2);border-radius:4px 0 0 4px}
+.book-info{flex:1}
+.book-title{font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:700;color:#e8e4dc;margin-bottom:.2rem}
+.book-author{font-size:.8rem;color:rgba(255,255,255,.35);margin-bottom:.5rem}
+.book-badge{display:inline-block;font-size:.68rem;font-weight:500;padding:.18rem .6rem;border-radius:99px;letter-spacing:.06em;text-transform:uppercase}
+.badge-available{background:rgba(29,94,58,.35);color:#6fcf97;border:1px solid rgba(111,207,151,.2)}
+.badge-issued{background:rgba(92,42,13,.35);color:#f4a261;border:1px solid rgba(244,162,97,.2)}
+.book-actions{display:flex;gap:.5rem}
+.btn{padding:.45rem .9rem;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:rgba(255,255,255,.6);font-family:'DM Sans',sans-serif;font-size:.78rem;font-weight:500;cursor:pointer;transition:all .18s}
+.btn:hover{background:rgba(255,255,255,.1);color:#fff}
+.btn-issue{border-color:rgba(201,168,76,.3);background:rgba(201,168,76,.08);color:#f0d080}
+.btn-issue:hover{background:rgba(201,168,76,.2)}
+.btn-return{border-color:rgba(111,207,151,.25);background:rgba(111,207,151,.07);color:#6fcf97}
+.btn-return:hover{background:rgba(111,207,151,.18)}
+.btn-disabled{opacity:.3;cursor:not-allowed!important;pointer-events:none}
+.search-box{position:relative;margin-bottom:1.5rem}
+.search-box input{width:100%;padding:.85rem 1.1rem .85rem 3rem;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:12px;color:#e8e4dc;font-family:'DM Sans',sans-serif;font-size:.95rem;outline:none;transition:border-color .2s}
+.search-box input:focus{border-color:rgba(201,168,76,.5)}
+.search-box input::placeholder{color:rgba(255,255,255,.2)}
+.search-icon{position:absolute;left:1rem;top:50%;transform:translateY(-50%);font-size:1.1rem;opacity:.3}
+.action-card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:1.75rem;margin-bottom:1rem}
+.action-card h3{font-family:'Playfair Display',serif;font-size:1.25rem;color:#e8e4dc;margin-bottom:1.25rem;display:flex;align-items:center;gap:.6rem}
+.action-card h3 span{font-size:1.3rem}
+.input-group{display:flex;gap:.75rem;margin-bottom:.75rem}
+.input-group input{flex:1;padding:.75rem 1rem;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:10px;color:#e8e4dc;font-family:'DM Sans',sans-serif;font-size:.9rem;outline:none;transition:border-color .2s}
+.input-group input:focus{border-color:rgba(201,168,76,.5)}
+.input-group input::placeholder{color:rgba(255,255,255,.2)}
+.btn-primary{padding:.75rem 1.4rem;background:linear-gradient(135deg,#c9a84c,#f0d080);color:#1a1008;border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:500;cursor:pointer;transition:all .2s;white-space:nowrap}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(201,168,76,.25)}
+.btn-primary:active{transform:translateY(0)}
+.result-msg{margin-top:1rem;padding:.75rem 1rem;border-radius:10px;font-size:.88rem;font-weight:500;animation:slideIn .3s ease;display:none}
+.result-success{background:rgba(111,207,151,.1);border:1px solid rgba(111,207,151,.2);color:#6fcf97}
+.result-error{background:rgba(235,87,87,.1);border:1px solid rgba(235,87,87,.2);color:#eb5757}
+.result-info{background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.2);color:#f0d080}
+.history-list{display:flex;flex-direction:column;gap:.5rem}
+.history-item{display:flex;align-items:center;gap:.75rem;padding:.7rem 1rem;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:10px;font-size:.83rem}
+.history-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.dot-issue{background:#f0d080}
+.dot-return{background:#6fcf97}
+.dot-search{background:#79b8f3}
+.history-text{flex:1;color:rgba(255,255,255,.6)}
+.history-time{color:rgba(255,255,255,.2);font-size:.75rem;font-family:monospace}
+.empty-state{text-align:center;padding:3rem;color:rgba(255,255,255,.2)}
+.empty-state .icon{font-size:2.5rem;margin-bottom:.75rem;opacity:.4}
+.toast{position:fixed;bottom:2rem;right:2rem;padding:.85rem 1.25rem;border-radius:12px;font-size:.88rem;font-weight:500;z-index:999;animation:toastIn .3s ease;display:none}
+.toast.show{display:block}
+.toast-success{background:#1d5e3a;color:#6fcf97;border:1px solid rgba(111,207,151,.3)}
+.toast-error{background:#5c2a0d;color:#f4a261;border:1px solid rgba(244,162,97,.3)}
+.toast-info{background:#1a3050;color:#79b8f3;border:1px solid rgba(121,184,243,.3)}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+@keyframes toastIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div class="bg-pattern"></div>
+<div class="container">
+  <header>
+    <div class="logo">
+      <div class="logo-icon">📚</div>
+      <div class="logo-text">LibraryOS v1.0</div>
+    </div>
+    <h1>Library Management<br>System</h1>
+    <div class="subtitle">Your digital reading companion</div>
+  </header>
+
+  <div class="stats-bar">
+    <div class="stat"><div class="stat-num" id="stat-total">5</div><div class="stat-label">Total Books</div></div>
+    <div class="stat"><div class="stat-num" id="stat-avail">5</div><div class="stat-label">Available</div></div>
+    <div class="stat"><div class="stat-num" id="stat-issued">0</div><div class="stat-label">Issued</div></div>
+  </div>
+
+  <div class="nav">
+    <button class="nav-btn active" onclick="showPanel('catalog',this)">📖 Catalog</button>
+    <button class="nav-btn" onclick="showPanel('issue',this)">📤 Issue</button>
+    <button class="nav-btn" onclick="showPanel('return',this)">📥 Return</button>
+    <button class="nav-btn" onclick="showPanel('search',this)">🔍 Search</button>
+    <button class="nav-btn" onclick="showPanel('history',this)">🕓 History</button>
+  </div>
+
+  <div id="panel-catalog" class="panel active">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="catalog-search" placeholder="Filter books by title or author..." oninput="filterCatalog(this.value)">
+    </div>
+    <div class="books-grid" id="books-grid"></div>
+  </div>
+
+  <div id="panel-issue" class="panel">
+    <div class="action-card">
+      <h3><span>📤</span> Issue a Book</h3>
+      <div class="input-group">
+        <input type="text" id="issue-input" placeholder="Enter exact book title..." oninput="suggestBook('issue-input','issue-suggest')">
+        <button class="btn-primary" onclick="issueBook()">Issue Book</button>
+      </div>
+      <div id="issue-suggest" style="margin-top:.5rem"></div>
+      <div class="result-msg" id="issue-result"></div>
+    </div>
+    <div class="action-card">
+      <h3><span>📚</span> Available for Issue</h3>
+      <div id="available-list" class="books-grid"></div>
+    </div>
+  </div>
+
+  <div id="panel-return" class="panel">
+    <div class="action-card">
+      <h3><span>📥</span> Return a Book</h3>
+      <div class="input-group">
+        <input type="text" id="return-input" placeholder="Enter exact book title..." oninput="suggestBook('return-input','return-suggest')">
+        <button class="btn-primary" onclick="returnBook()">Return Book</button>
+      </div>
+      <div id="return-suggest" style="margin-top:.5rem"></div>
+      <div class="result-msg" id="return-result"></div>
+    </div>
+    <div class="action-card">
+      <h3><span>📕</span> Currently Issued</h3>
+      <div id="issued-list" class="books-grid"></div>
+    </div>
+  </div>
+
+  <div id="panel-search" class="panel">
+    <div class="action-card">
+      <h3><span>🔍</span> Search Catalog</h3>
+      <div class="input-group">
+        <input type="text" id="search-input" placeholder="Search by title...">
+        <button class="btn-primary" onclick="searchBook()">Search</button>
+      </div>
+      <div class="result-msg" id="search-result"></div>
+      <div id="search-card" style="margin-top:1rem"></div>
+    </div>
+  </div>
+
+  <div id="panel-history" class="panel">
+    <div class="action-card">
+      <h3><span>🕓</span> Activity Log</h3>
+      <div id="history-list"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const EMOJIS=['📗','📘','📙','📕','📒'];
+const COLORS=['#1d5e3a','#1a3050','#5c2a0d','#3d1a30','#2a2a14'];
+let books=[
+  {title:"Java Basics",author:"Author A",available:true},
+  {title:"Data Structures",author:"Author B",available:true},
+  {title:"OOP Concepts",author:"Author C",available:true},
+  {title:"Operating System",author:"Author D",available:true},
+  {title:"DBMS",author:"Author E",available:true}
+];
+let history=[];
+
+function updateStats(){
+  let av=books.filter(b=>b.available).length;
+  document.getElementById('stat-total').textContent=books.length;
+  document.getElementById('stat-avail').textContent=av;
+  document.getElementById('stat-issued').textContent=books.length-av;
+}
+
+function makeBookCard(b,i,showActions=true){
+  let spine=COLORS[i%COLORS.length];
+  let avail=b.available;
+  return `<div class="book-card">
+    <div class="book-spine" style="background:linear-gradient(160deg,${spine},${spine}99)">${EMOJIS[i%EMOJIS.length]}</div>
+    <div class="book-info">
+      <div class="book-title">${b.title}</div>
+      <div class="book-author">${b.author}</div>
+      <span class="book-badge ${avail?'badge-available':'badge-issued'}">${avail?'✓ Available':'✗ Issued'}</span>
+    </div>
+    ${showActions?`<div class="book-actions">
+      <button class="btn btn-issue ${!avail?'btn-disabled':''}" onclick="quickIssue('${b.title}')">Issue</button>
+      <button class="btn btn-return ${avail?'btn-disabled':''}" onclick="quickReturn('${b.title}')">Return</button>
+    </div>`:''}
+  </div>`;
+}
+
+function renderCatalog(filter=''){
+  let f=filter.toLowerCase();
+  let html=books.filter(b=>b.title.toLowerCase().includes(f)||b.author.toLowerCase().includes(f))
+    .map((b)=>makeBookCard(b,books.indexOf(b))).join('');
+  document.getElementById('books-grid').innerHTML=html||'<div class="empty-state"><div class="icon">📭</div>No books match your search.</div>';
+}
+
+function renderPanelLists(){
+  let avail=books.filter(b=>b.available);
+  let issued=books.filter(b=>!b.available);
+  document.getElementById('available-list').innerHTML=avail.length?avail.map(b=>makeBookCard(b,books.indexOf(b),false)).join(''):'<div class="empty-state"><div class="icon">✨</div>No books available right now.</div>';
+  document.getElementById('issued-list').innerHTML=issued.length?issued.map(b=>makeBookCard(b,books.indexOf(b),false)).join(''):'<div class="empty-state"><div class="icon">✨</div>No books currently issued.</div>';
+}
+
+function renderHistory(){
+  let h=document.getElementById('history-list');
+  if(!history.length){h.innerHTML='<div class="empty-state"><div class="icon">📋</div>No activity yet. Start using the library!</div>';return;}
+  h.innerHTML='<div class="history-list">'+[...history].reverse().slice(0,20).map(e=>`
+    <div class="history-item">
+      <div class="history-dot dot-${e.type}"></div>
+      <div class="history-text">${e.msg}</div>
+      <div class="history-time">${e.time}</div>
+    </div>`).join('')+'</div>';
+}
+
+function showToast(msg,type='success'){
+  let t=document.getElementById('toast');
+  t.textContent=msg;t.className=`toast toast-${type} show`;
+  setTimeout(()=>t.className='toast',2800);
+}
+
+function showResult(id,msg,type){
+  let el=document.getElementById(id);
+  el.textContent=msg;el.className=`result-msg result-${type}`;el.style.display='block';
+  setTimeout(()=>el.style.display='none',4000);
+}
+
+function addHistory(type,msg){
+  let now=new Date();
+  history.push({type,msg,time:now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});
+  renderHistory();
+}
+
+function showPanel(p,btn){
+  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(x=>x.classList.remove('active'));
+  document.getElementById('panel-'+p).classList.add('active');
+  btn.classList.add('active');
+  if(p==='issue'||p==='return')renderPanelLists();
+  if(p==='history')renderHistory();
+  if(p==='catalog')renderCatalog(document.getElementById('catalog-search').value);
+}
+
+function filterCatalog(v){renderCatalog(v)}
+
+function suggestBook(inputId,suggestId){
+  let val=document.getElementById(inputId).value.toLowerCase();
+  let sd=document.getElementById(suggestId);
+  if(val.length<1){sd.innerHTML='';return;}
+  let matches=books.filter(b=>b.title.toLowerCase().includes(val));
+  if(!matches.length){sd.innerHTML='';return;}
+  sd.innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:.4rem">${matches.map(b=>`<button onclick="document.getElementById('${inputId}').value='${b.title}';document.getElementById('${suggestId}').innerHTML=''" style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:8px;color:rgba(255,255,255,.7);padding:.3rem .7rem;font-size:.8rem;cursor:pointer;font-family:inherit">${b.title}</button>`).join('')}</div>`;
+}
+
+function issueBook(title){
+  let t=title||document.getElementById('issue-input').value.trim();
+  if(!t){showResult('issue-result','Please enter a book title.','error');return;}
+  let b=books.find(x=>x.title.toLowerCase()===t.toLowerCase());
+  if(!b){showResult('issue-result',`"${t}" not found in catalog.`,'error');showToast('Book not found!','error');return;}
+  if(!b.available){showResult('issue-result',`"${b.title}" is already issued.`,'error');showToast('Already issued!','error');return;}
+  b.available=false;
+  document.getElementById('issue-input').value='';
+  document.getElementById('issue-suggest').innerHTML='';
+  updateStats();renderCatalog();renderPanelLists();
+  addHistory('issue',`Issued: ${b.title}`);
+  showResult('issue-result',`✓ "${b.title}" issued successfully!`,'success');
+  showToast(`📤 "${b.title}" issued!`,'success');
+}
+
+function returnBook(title){
+  let t=title||document.getElementById('return-input').value.trim();
+  if(!t){showResult('return-result','Please enter a book title.','error');return;}
+  let b=books.find(x=>x.title.toLowerCase()===t.toLowerCase());
+  if(!b){showResult('return-result',`"${t}" not found in catalog.`,'error');showToast('Book not found!','error');return;}
+  if(b.available){showResult('return-result',`"${b.title}" was not issued.`,'error');showToast('Not issued!','error');return;}
+  b.available=true;
+  document.getElementById('return-input').value='';
+  document.getElementById('return-suggest').innerHTML='';
+  updateStats();renderCatalog();renderPanelLists();
+  addHistory('return',`Returned: ${b.title}`);
+  showResult('return-result',`✓ "${b.title}" returned successfully!`,'success');
+  showToast(`📥 "${b.title}" returned!`,'success');
+}
+
+function searchBook(){
+  let t=document.getElementById('search-input').value.trim();
+  if(!t){showResult('search-result','Please enter a title to search.','error');return;}
+  let b=books.find(x=>x.title.toLowerCase().includes(t.toLowerCase()));
+  let sc=document.getElementById('search-card');
+  if(!b){
+    showResult('search-result',`No book found matching "${t}".`,'error');
+    sc.innerHTML='';showToast('Not found!','error');
+    addHistory('search',`Searched: "${t}" — Not found`);
+    return;
+  }
+  let idx=books.indexOf(b);
+  showResult('search-result',`Found: ${b.title}`,'info');
+  sc.innerHTML=makeBookCard(b,idx,true);
+  addHistory('search',`Searched: "${t}" — Found: ${b.title}`);
+  showToast(`🔍 Found "${b.title}"!`,'info');
+}
+
+function quickIssue(title){
+  issueBook(title);
+}
+function quickReturn(title){
+  returnBook(title);
+}
+
+document.getElementById('issue-input').addEventListener('keydown',e=>{if(e.key==='Enter')issueBook();});
+document.getElementById('return-input').addEventListener('keydown',e=>{if(e.key==='Enter')returnBook();});
+document.getElementById('search-input').addEventListener('keydown',e=>{if(e.key==='Enter')searchBook();});
+
+updateStats();
+renderCatalog();
+</script>
+</body>
+</html>
